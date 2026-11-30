@@ -136,25 +136,23 @@ internal fun extractPostListingMediaLinks(
             .select("a")
             .hasClass("post_media_image")
     ) {
+        val imageParentElement = element.select("a")
+            .first { it.hasClass("post_media_image") }
 
         return listOf(
-            if (element.select("img").first() == null) {
-                NetworkMediaLink(
-                    link = instanceUrl + element.select("image")
-                        .first()
-                        ?.attr("href"),
-                    caption = null,
-                    mediaType = MediaType.IMAGE
-                )
-            } else {
-                NetworkMediaLink(
-                    link = instanceUrl + element.select("img")
-                        .first()
-                        ?.attr("src"),
-                    caption = null,
-                    mediaType = MediaType.IMAGE
-                )
-            }
+            NetworkMediaLink(
+                link =
+                    if (imageParentElement.select("img").first() == null)
+                        instanceUrl + imageParentElement.select("image")
+                            .first()
+                            ?.attr("href")
+                    else
+                        instanceUrl + imageParentElement.select("img")
+                            .first()
+                            ?.attr("src"),
+                caption = null,
+                mediaType = MediaType.IMAGE
+            )
         )
     } else if (hasPostMediaContent &&
         element.select("video.post_media_video").first() != null
