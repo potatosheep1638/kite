@@ -79,8 +79,8 @@ fun Post.toEntity() = PostEntity(
                     } else {
                         val linkPath = mediaLink.link.split("/")
                         val isExternalPath = linkPath[3] != "preview"
-                                || linkPath[3] != "hls"
-                                || linkPath[3] != "img"
+                                && linkPath[3] != "hls"
+                                && linkPath[3] != "img"
                         val prependPath = if (isExternalPath) {
                             when (mediaLink.mediaType) {
                                 MediaType.IMAGE -> "/img/"
