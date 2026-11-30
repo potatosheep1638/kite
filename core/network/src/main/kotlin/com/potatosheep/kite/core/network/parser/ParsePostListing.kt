@@ -68,11 +68,17 @@ internal fun extractPostListingMediaLinks(
                 .first { it.hasClass("post_thumbnail") }
                 .attr("href")
 
+            val domain =
+                if (thumbnail.contains("https://"))
+                    ""
+                else
+                    instanceUrl
+
             listOf(
                 NetworkMediaLink(
                     link =
                     if (!hasNoThumbnail)
-                        instanceUrl + thumbnail
+                        domain + thumbnail
                     else
                         "",
                     caption = null,
@@ -99,11 +105,17 @@ internal fun extractPostListingMediaLinks(
                     }
                 }
 
+            val domain =
+                if (thumbnail.contains("https://"))
+                    ""
+                else
+                    instanceUrl
+
             listOf(
                 NetworkMediaLink(
                     link =
                     if (!hasNoThumbnail)
-                        instanceUrl + thumbnail
+                        domain + thumbnail
                     else
                         "", // TODO: Remove this if article has no thumbnail
                     caption = null,
@@ -139,17 +151,25 @@ internal fun extractPostListingMediaLinks(
         val imageParentElement = element.select("a")
             .first { it.hasClass("post_media_image") }
 
+        val path =
+            if (imageParentElement.select("img").first() == null)
+                imageParentElement.select("image")
+                    .first()
+                    ?.attr("href")
+            else
+                imageParentElement.select("img")
+                    .first()
+                    ?.attr("src")
+
+        val domain =
+            if (path?.contains("https://") == true)
+                ""
+            else
+                instanceUrl
+
         return listOf(
             NetworkMediaLink(
-                link =
-                    if (imageParentElement.select("img").first() == null)
-                        instanceUrl + imageParentElement.select("image")
-                            .first()
-                            ?.attr("href")
-                    else
-                        instanceUrl + imageParentElement.select("img")
-                            .first()
-                            ?.attr("src"),
+                link = domain + path,
                 caption = null,
                 mediaType = MediaType.IMAGE
             )
@@ -162,14 +182,20 @@ internal fun extractPostListingMediaLinks(
             .first()
             ?.attr("src")) ?: (element.select("video.post_media_video").first()?.attr("src"))
 
+        val domain =
+            if (videoPath?.contains("https://") == true)
+                ""
+            else
+                instanceUrl
+
         return listOf(
             NetworkMediaLink(
-                link = instanceUrl + (element.select("video").first()?.attr("poster") ?: ""),
+                link = domain + (element.select("video").first()?.attr("poster") ?: ""),
                 caption = null,
                 mediaType = MediaType.VIDEO_THUMBNAIL
             ),
             NetworkMediaLink(
-                link = instanceUrl + videoPath,
+                link = domain + videoPath,
                 caption = null,
                 mediaType = MediaType.VIDEO
             )
