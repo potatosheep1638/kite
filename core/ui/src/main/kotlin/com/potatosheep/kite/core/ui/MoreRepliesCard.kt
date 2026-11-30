@@ -68,20 +68,20 @@ fun MoreRepliesCard(
         Box(
             modifier = Modifier
                 .padding(
-                    start = 10.dp + (6.dp * indents)
+                    start = if (indents == 0)
+                            0.dp
+                        else
+                            10.dp + (6.dp * indents)
                 )
                 .drawBehind {
-                    drawLine(
-                        start = Offset(0f, 0f),
-                        end = Offset(0f, size.height),
-                        color = indentColors[
-                            if (indents > 0)
-                                indents - 1
-                            else
-                                indents
-                        ].color,
-                        strokeWidth = 8f
-                    )
+                    if (indents > 0) {
+                        drawLine(
+                            start = Offset(0f, 0f),
+                            end = Offset(0f, size.height),
+                            color = indentColors[indents - 1].color,
+                            strokeWidth = 8f
+                        )
+                    }
                 }
         ) {
             Row(
@@ -121,7 +121,8 @@ private fun MoreRepliesCardPreview(
         Surface {
             MoreRepliesCard(
                 comment = comments[0],
-                onClick = { _, _, _, _, _, _ -> }
+                onClick = { _, _, _, _, _, _ -> },
+                indents = 0
             )
         }
     }
