@@ -74,13 +74,27 @@ fun Post.toEntity() = PostEntity(
                 }
 
                 else -> {
-                    val linkPath = mediaLink.link.split("/")
-
                     if (mediaLink.link.isEmpty()) {
                         mediaLink
                     } else {
+                        val linkPath = mediaLink.link.split("/")
+                        val isExternalPath = linkPath[3] != "preview"
+                                || linkPath[3] != "hls"
+                                || linkPath[3] != "img"
+                        val prependPath = if (isExternalPath) {
+                            when (mediaLink.mediaType) {
+                                MediaType.IMAGE -> "/img/"
+                                MediaType.GALLERY_THUMBNAIL -> "/preview/pre/"
+                                MediaType.VIDEO -> "/hls/"
+                                MediaType.VIDEO_THUMBNAIL -> "/preview/external-pre/"
+                                else -> "/"
+                            }
+                        } else {
+                            "/"
+                        }
+
                         mediaLink.copy(
-                            link = "/" + linkPath.subList(3, linkPath.size).joinToString("/"),
+                            link = prependPath + linkPath.subList(3, linkPath.size).joinToString("/"),
                             mediaType = mediaLink.mediaType
                         )
                     }
