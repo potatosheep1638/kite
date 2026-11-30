@@ -481,8 +481,13 @@ internal fun PostScreen(
                                     MoreRepliesCard(
                                         comment = comment,
                                         onClick = onMoreRepliesClick,
+                                        modifier = Modifier.padding(
+                                            top = if (postUiState.indents[index] == 0)
+                                                12.dp
+                                            else
+                                                0.dp
+                                        ).fillMaxWidth(),
                                         indents = postUiState.indents[index],
-                                        modifier = Modifier.fillMaxWidth(),
                                         thumbnailLink = when {
                                             postUiState.post.mediaLinks.isEmpty() -> null
 
