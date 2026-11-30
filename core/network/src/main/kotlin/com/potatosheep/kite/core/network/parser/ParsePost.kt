@@ -57,24 +57,23 @@ internal fun extractPostMediaLinks(html: Document, instanceUrl: String): List<Ne
             .select("a")
             .hasClass("post_media_image")
     ) {
+        val imageParentElement = html.select("a")
+            .first { it.hasClass("post_media_image") }
+
         listOf(
-            if (html.select("img").first() == null) {
-                NetworkMediaLink(
-                    link = instanceUrl + html.select("image")
-                        .first()
-                        ?.attr("href"),
-                    caption = null,
-                    mediaType = MediaType.IMAGE
-                )
-            } else {
-                NetworkMediaLink(
-                    link = instanceUrl + html.select("img")
-                        .first()
-                        ?.attr("src"),
-                    caption = null,
-                    mediaType = MediaType.IMAGE
-                )
-            }
+            NetworkMediaLink(
+                link =
+                    if (imageParentElement.select("img").first() == null)
+                        instanceUrl + imageParentElement.select("image")
+                            .first()
+                            ?.attr("href")
+                    else
+                        instanceUrl + imageParentElement.select("img")
+                            .first()
+                            ?.attr("src"),
+                caption = null,
+                mediaType = MediaType.IMAGE
+            )
         )
     } else if (hasGallery) {
         extractPostImageGallery(html, instanceUrl)
