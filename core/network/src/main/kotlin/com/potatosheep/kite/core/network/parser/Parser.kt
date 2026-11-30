@@ -150,20 +150,30 @@ internal class Parser(
                         )
                     )
                 } else if (node.hasClass("deeper_replies")) {
-                    val moreRepliesId = node.attr("href").split("/")[6]
+                    var standalone = false
+                    val moreRepliesId =
+                        if (node.attr("href").contains("?cursor=")) {
+                            standalone = true
+                            node.attr("href")
+                        } else
+                            node.attr("href").split("/")[6]
 
                     commentList.add(
                         NetworkComment(
                             id = moreRepliesId,
                             postId = postId,
-                            parentCommentId = node.parent()!!.parent()!!.parent()!!.attr("id"),
+                            parentCommentId =
+                                if (standalone)
+                                   postId
+                                else
+                                    node.parent()!!.parent()!!.parent()!!.attr("id"),
                             subredditName = subredditName,
                             textContent = node.text(),
                             timeAgo = "",
                             upvoteCount = 0,
                             userName = "",
                             isPostAuthor = false,
-                            flair = extractCommentFlair(node, instanceUrl)
+                            flair = emptyList()
                         )
                     )
                 }
