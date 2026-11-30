@@ -60,17 +60,25 @@ internal fun extractPostMediaLinks(html: Document, instanceUrl: String): List<Ne
         val imageParentElement = html.select("a")
             .first { it.hasClass("post_media_image") }
 
+        val path =
+            if (imageParentElement.select("img").first() == null)
+                imageParentElement.select("image")
+                    .first()
+                    ?.attr("href")
+            else
+                imageParentElement.select("img")
+                    .first()
+                    ?.attr("src")
+
+        val domain =
+            if (path?.contains("https://") == true)
+                ""
+            else
+                instanceUrl
+
         listOf(
             NetworkMediaLink(
-                link =
-                    if (imageParentElement.select("img").first() == null)
-                        instanceUrl + imageParentElement.select("image")
-                            .first()
-                            ?.attr("href")
-                    else
-                        instanceUrl + imageParentElement.select("img")
-                            .first()
-                            ?.attr("src"),
+                link = domain + path,
                 caption = null,
                 mediaType = MediaType.IMAGE
             )
@@ -119,14 +127,20 @@ internal fun extractPostMediaLinks(html: Document, instanceUrl: String): List<Ne
                         .first()
                         ?.attr("src")
 
+        val domain =
+            if (thumbnailLink.contains("https://"))
+                ""
+            else
+                instanceUrl
+
         listOf(
             NetworkMediaLink(
-                link = instanceUrl + thumbnailLink,
+                link = domain + thumbnailLink,
                 caption = null,
                 mediaType = MediaType.VIDEO_THUMBNAIL
             ),
             NetworkMediaLink(
-                link = instanceUrl + videoLink,
+                link = domain + videoLink,
                 caption = null,
                 mediaType = MediaType.VIDEO
             )
@@ -145,11 +159,18 @@ internal fun extractPostImageGallery(
 
     val imageLinksList = emptyList<NetworkMediaLink>().toMutableList()
 
+    val pathHasDomain = galleryElement.select("img")
+                    .first()
+                    ?.attr("src")
+                    ?.contains("https://") == true
+
     galleryElement.forEachNode { node ->
         if (node is Element && node.nameIs("figure")) {
             val imageLink =
-                instanceUrl +
-                node.select("a").first()?.attr("href")
+                if (pathHasDomain)
+                    node.select("img").first()?.attr("src") ?: ""
+                else
+                    instanceUrl + node.select("a").first()?.attr("href")
 
             val caption =
                 if (node.select("figcaption").first() != null)
